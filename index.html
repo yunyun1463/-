@@ -72,6 +72,34 @@
   .result h2{ font-size:22px; margin:8px 0; }
   .result .score{ font-size:15px; color:#666; }
   .result .rstars{ font-size:40px; margin:14px 0; color:#f39c12; letter-spacing:6px;}
+  /* 错题本 */
+  .wrongbook{ display:none; }
+  .wb-tip{ background:#fff; border-radius:14px; padding:12px 14px; font-size:12px; color:#888;
+    box-shadow:0 2px 8px rgba(0,0,0,.05); margin-bottom:10px; line-height:1.7; }
+  .wb-tip b{ color:#ff6b9d; }
+  .wb-item{ background:#fff; border-radius:14px; padding:13px 14px; margin-bottom:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,.05); border-left:5px solid var(--red); }
+  .wb-item.mastered{ border-left-color:var(--green); opacity:.72; }
+  .wb-top{ display:flex; align-items:center; gap:8px; font-size:11px; color:#999; margin-bottom:6px;}
+  .wb-top .tag{ background:#ffecec; color:#ee5253; padding:2px 8px; border-radius:8px; font-weight:bold;}
+  .wb-item.mastered .wb-top .tag{ background:#e8fbf0; color:#3ec46d; }
+  .wb-top .cnt{ margin-left:auto; background:#f1f2f6; color:#888; padding:2px 8px; border-radius:8px;}
+  .wb-q{ font-size:15px; font-weight:bold; line-height:1.6; margin-bottom:8px; }
+  .wb-a{ font-size:14px; color:#0a7d3f; background:#e8fbf0; padding:8px 10px; border-radius:8px; }
+  .wb-a.mine{ color:#d63031; background:#ffecec; margin-bottom:6px; }
+  .wb-e{ font-size:12px; color:#7a5c00; background:#fff8e1; border-left:3px solid #feca57;
+    padding:7px 10px; border-radius:6px; margin-top:8px; }
+  .wb-btns{ display:flex; gap:8px; margin-top:10px; }
+  .wb-btns button{ flex:1; border:none; padding:9px; border-radius:10px; font-size:13px; font-weight:bold; }
+  .wb-empty{ text-align:center; padding:36px 10px; background:#fff; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .wb-empty .big{ font-size:52px; }
+  .wb-empty p{ font-size:14px; color:#888; margin-top:6px; }
+  .btn-quiz{ background:linear-gradient(135deg,#54a0ff,#5f27cd); color:#fff; }
+  .btn-ok{ background:linear-gradient(135deg,#3ec46d,#1dd1a1); color:#fff; }
+  .btn-del{ background:#f1f2f6; color:#999; flex:0 0 46px !important; }
+  .wrong-tip{ display:none; margin-top:10px; background:#fff5f5; border:1px dashed #ffb3b3;
+    border-radius:10px; padding:9px; font-size:12px; color:#ee5253; text-align:center;}
+  .wrong-tip.show{ display:block; }
   .footer{ text-align:center; font-size:11px; color:#aaa; margin-top:20px; }
   .footer button{ background:none; border:none; color:#ff6b9d; font-size:11px; text-decoration:underline; }
 </style>
@@ -81,7 +109,28 @@
   <div class="hero">
     <h1>📚 一年级语文上册</h1>
     <p>单元闯关 · 深圳 · 人教版（部编版）</p>
-    <span class="badge">⭐ 答对得星星，全对三颗星</span>
+    <span class="badge" id="heroBadge">⭐ 答对得星星，全对三颗星</span>
+  </div>
+
+  <!-- 小主人信息卡 -->
+  <div class="me-card" id="meCard">
+    <div class="me-left">
+      <div class="avatar" id="avatar" onclick="changeName()">🐣</div>
+      <div class="me-info">
+        <div class="me-name"><span id="meName">小朋友</span>
+          <button class="edit-name" onclick="changeName()">✏️</button>
+        </div>
+        <div class="lv-row">
+          <span class="lv" id="lvTxt">Lv.1 小书童</span>
+          <span class="exp-txt" id="expTxt">0 分</span>
+        </div>
+        <div class="exp-bar"><i id="expBar"></i></div>
+      </div>
+    </div>
+    <div class="me-right">
+      <div class="coin">⭐<b id="starTotal">0</b></div>
+      <div class="coin" style="background:linear-gradient(135deg,#ff9f43,#ff6b6b)">🔥<b id="bestCombo">0</b></div>
+    </div>
   </div>
 
   <div class="total-box">
@@ -89,7 +138,21 @@
     <div class="bar"><i id="totalBar"></i></div>
   </div>
 
+  <div style="display:flex; gap:8px; margin-bottom:12px;">
+    <button class="btn-quiz" style="flex:1; border:none; padding:11px; border-radius:12px; font-size:14px; font-weight:bold;"
+      onclick="openWrongBook()">📕 我的错题本 <span id="wbCount"></span></button>
+  </div>
   <div id="unitList"></div>
+  <div class="wrongbook" id="wrongBook">
+    <div class="quiz-head">
+      <button class="back" onclick="closeWrongBook()">← 返回</button>
+      <div class="t">📕 我的错题本</div>
+      <button class="back" onclick="startWrongQuiz()">重做</button>
+    </div>
+    <div class="wb-tip">这里自动收集 <b id="wbName">菲菲</b> 做错的题。<br>
+      做对 1 次就标“已掌握”，做对 2 次自动移出错题本 🎉</div>
+    <div id="wbList"></div>
+  </div>
 
   <!-- 答题页 -->
   <div class="quiz" id="quiz">
@@ -98,7 +161,9 @@
       <div class="t" id="quizTitle"></div>
     </div>
     <div class="qbar"><i id="qbarIn"></i></div>
+    <div class="combo-bar" id="comboBar"></div>
     <div class="card" id="card"></div>
+    <div class="wrong-tip" id="wrongTip"></div>
   </div>
 
   <!-- 结果页 -->
@@ -107,16 +172,66 @@
     <h2 id="rTitle"></h2>
     <div class="rstars" id="rStars"></div>
     <div class="score" id="rScore"></div>
+    <div class="praise" id="rPraise"></div>
     <div class="btn-row">
       <button class="btn btn-primary" onclick="retry()">再挑战</button>
-      <button class="btn btn-next" onclick="backHome()">回关卡</button>
+      <button class="btn btn-next" id="nextLevelBtn" onclick="goNextLevel()">下一关 →</button>
+      <button class="btn btn-primary" id="wbBtn" onclick="openWrongBook()" style="display:none;margin-top:8px">📕 看看错题本</button>
+    </div>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn btn-next" style="flex:1" onclick="backHome()">回关卡地图</button>
     </div>
   </div>
 
   <div class="footer">
     数据保存在本机浏览器 · <button onclick="clearAll()">清空记录</button>
+    <div style="margin-top:6px"><button onclick="toggleSound()" id="sndBtn">🔊 语音已开</button></div>
   </div>
+
+  <!-- 撒花画布 -->
+  <canvas id="confetti"></canvas>
+  <!-- 气泡提示 -->
+  <div id="bubble"></div>
 </div>
+
+/* ===== 游戏化新增样式 ===== */
+.me-card{ background:#fff; border-radius:16px; padding:12px; display:flex;
+  justify-content:space-between; align-items:center; box-shadow:0 4px 14px rgba(0,0,0,.06); margin-bottom:12px;}
+.me-left{ display:flex; align-items:center; gap:10px; flex:1; min-width:0;}
+.avatar{ width:50px; height:50px; border-radius:50%; background:linear-gradient(135deg,#feca57,#ff9f43);
+  display:flex; align-items:center; justify-content:center; font-size:28px; cursor:pointer;
+  box-shadow:0 3px 8px rgba(255,159,67,.4); transition:transform .2s;}
+.avatar:active{ transform:scale(.9);}
+.me-info{ flex:1; min-width:0;}
+.me-name{ font-size:16px; font-weight:bold; display:flex; align-items:center; gap:6px;}
+.edit-name{ border:none; background:#f1f2f6; border-radius:8px; font-size:12px; padding:2px 6px; cursor:pointer;}
+.lv-row{ display:flex; align-items:center; gap:8px; margin-top:3px; font-size:11px;}
+.lv{ background:linear-gradient(135deg,#54a0ff,#5f27cd); color:#fff; padding:1px 8px; border-radius:8px; font-weight:bold;}
+.exp-txt{ color:#888;}
+.exp-bar{ height:6px; background:#eef1f5; border-radius:4px; margin-top:4px; overflow:hidden;}
+.exp-bar i{ display:block; height:100%; width:0%; border-radius:4px;
+  background:linear-gradient(90deg,#feca57,#ff9f43); transition:width .6s;}
+.me-right{ display:flex; flex-direction:column; gap:5px;}
+.coin{ background:linear-gradient(135deg,#feca57,#ffd32a); border-radius:10px; padding:3px 9px;
+  font-size:12px; font-weight:bold; color:#7a4f01; display:flex; align-items:center; gap:3px;}
+.coin b{ font-size:14px;}
+.combo-bar{ height:22px; font-size:12px; font-weight:bold; color:#ee5253; text-align:center;
+  line-height:22px; margin-bottom:6px;}
+.combo-bar.hot{ animation:pop .4s;}
+@keyframes pop{ 0%{transform:scale(1)} 50%{transform:scale(1.18)} 100%{transform:scale(1)} }
+.praise{ margin-top:12px; font-size:14px; font-weight:bold; color:#e58e26;
+  background:#fff8e1; border:2px dashed #ffd32a; border-radius:12px; padding:9px; line-height:1.5;}
+#confetti{ position:fixed; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:99;}
+#bubble{ position:fixed; left:50%; top:70px; transform:translateX(-50%) scale(0);
+  background:#fff; border:3px solid #ff9f43; border-radius:16px; padding:10px 18px;
+  font-size:16px; font-weight:bold; color:#ee5253; box-shadow:0 6px 18px rgba(0,0,0,.15);
+  z-index:100; transition:transform .3s cubic-bezier(.2,1.6,.4,1); white-space:nowrap; max-width:90vw;}
+#bubble.show{ transform:translateX(-50%) scale(1);}
+.opt.right{ background:#d4f8e0 !important; border-color:var(--green) !important;}
+.opt.wrong{ background:#ffe0e0 !important; border-color:var(--red) !important;}
+.btn-next{ background:linear-gradient(135deg,#a55eea,#5f27cd); color:#fff; border:none;}
+.unit.next-level{ box-shadow:0 0 0 3px #feca57; animation:glow 1.4s infinite;}
+@keyframes glow{ 0%,100%{box-shadow:0 0 0 3px #feca57} 50%{box-shadow:0 0 0 7px rgba(254,202,87,.5)} }
 
 <script>
 /* ============ 题库：一年级上册 8 单元，每单元 10 题 ============ */
@@ -243,29 +358,289 @@ const UNITS = [
   }
 ];
 
-/* ============ 状态与逻辑 ============ */
-const KEY="yw1b_up_v2";
+/* ============ 状态与逻辑（游戏化版） ============ */
+const KEY="yw1b_up_v3";
 let store=JSON.parse(localStorage.getItem(KEY)||"{}");
 store.stars=store.stars||{};
-let cur=null, qi=0, right=0, answered=false, sel=-1;
+store.name=store.name||"";
+store.exp=store.exp||0;
+store.combo=store.combo||0;
+store.bestCombo=store.bestCombo||0;
+store.wrong=store.wrong||{};   /* key -> {u,qi,mine,rightTimes,ts} */
+let cur=null, qi=0, right=0, answered=false, sel=-1, combo=0, levelUpShown=false;
 
 function save(){ localStorage.setItem(KEY,JSON.stringify(store)); }
-function shuffle(a){ return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]); }
+function N(){ return store.name || "小朋友"; }
+
+/* ---------- 语音朗读 ---------- */
+let voiceOn = localStorage.getItem("yw1b_voice")!=="0";
+function speak(txt){
+  if(!voiceOn) return;
+  try{
+    if(!window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(txt);
+    u.lang="zh-CN"; u.rate=0.95; u.pitch=1.25; u.volume=1;
+    const vs=speechSynthesis.getVoices();
+    const zh=vs.find(v=>/zh-CN|Chinese|中文/i.test(v.lang+v.name));
+    if(zh) u.voice=zh;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function toggleSound(){
+  voiceOn=!voiceOn;
+  localStorage.setItem("yw1b_voice", voiceOn?"1":"0");
+  document.getElementById("sndBtn").textContent = voiceOn?"🔊 语音已开":"🔇 语音已关";
+  if(voiceOn) speak(N()+"，你好呀");
+}
+
+/* ---------- 夸奖语库 ---------- */
+const PRAISE=["你真棒","太厉害啦","真聪明","好样的","完全正确","答对咯"];
+const CHEER=["继续加油","没关系，再想想","差一点点哦","别灰心","下次一定行","看一看讲解就懂啦"];
+function pickOne(a){ return a[Math.floor(Math.random()*a.length)]; }
+
+/* ---------- 气泡 ---------- */
+let bubbleTimer=null;
+function bubble(txt,ms){
+  const b=document.getElementById("bubble");
+  b.textContent=txt; b.classList.add("show");
+  clearTimeout(bubbleTimer);
+  bubbleTimer=setTimeout(()=>b.classList.remove("show"), ms||1400);
+}
+
+/* ---------- 撒花 ---------- */
+function confetti(){
+  const cv=document.getElementById("confetti"); if(!cv || !cv.getContext) return; const ctx=cv.getContext("2d");
+  cv.width=innerWidth; cv.height=innerHeight;
+  const cols=["#feca57","#ff6b9d","#54a0ff","#3ec46d","#a55eea","#ff9f43"];
+  let ps=[];
+  for(let i=0;i<80;i++) ps.push({
+    x:innerWidth/2+(Math.random()-0.5)*160, y:innerHeight/2-40,
+    vx:(Math.random()-0.5)*9, vy:-Math.random()*11-4,
+    s:Math.random()*7+4, c:cols[i%cols.length], r:Math.random()*Math.PI, vr:(Math.random()-0.5)*0.3
+  });
+  let n=0;
+  function loop(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.42; p.r+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r);
+      ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6); ctx.restore(); });
+    n++;
+    if(n<110) requestAnimationFrame(loop); else ctx.clearRect(0,0,cv.width,cv.height);
+  }
+  loop();
+}
+
+/* ---------- 等级 ---------- */
+const LV=[["小书童",0],["识字小能手",60],["拼音小达人",150],["背诗小才子",300],["语文小学霸",500],["状元郎",800]];
+function lvInfo(exp){ let i=0; for(let k=0;k<LV.length;k++) if(exp>=LV[k][1]) i=k; return {i, name:LV[i][0], base:LV[i][1], next: i<LV.length-1?LV[i+1][1]:null}; }
+function addExp(n){ store.exp+=n; if(n>0) save(); }
+
+function renderMe(){
+  document.getElementById("meName").textContent = N();
+  const L=lvInfo(store.exp);
+  document.getElementById("lvTxt").textContent=`Lv.${L.i+1} ${L.name}`;
+  document.getElementById("expTxt").textContent = L.next? `${store.exp}/${L.next} 分` : `${store.exp} 分 · 满级`;
+  document.getElementById("expBar").style.width = L.next? Math.min(100,(store.exp-L.base)/(L.next-L.base)*100)+"%" : "100%";
+  const st=Object.values(store.stars).reduce((a,b)=>a+b,0);
+  document.getElementById("starTotal").textContent=st;
+  document.getElementById("bestCombo").textContent=store.bestCombo;
+  const av=["🐣","🐥","🐤","🦆","🦉","🦄"][Math.min(L.i,5)];
+  document.getElementById("avatar").textContent=av;
+  document.getElementById("heroBadge").textContent = store.name? `⭐ ${N()}的闯关地图`: "⭐ 答对得星星，全对三颗星";
+}
+function changeName(){
+  const v=prompt("请输入小朋友的名字（会显示在夸奖里哦）", store.name||"");
+  if(v===null) return;
+  const n=v.trim().slice(0,8);
+  if(!n){ alert("名字不能为空哦"); return; }
+  store.name=n; save(); renderMe();
+  speak(n+"，你好呀，我们一起去闯关吧");
+  bubble("你好呀 "+n+"！");
+}
+
+/* ============ 📕 错题本 ============ */
+function wkey(u,i){ return u+"-"+i; }
+function qOf(k){ const a=k.split("-"); return UNITS[+a[0]].qs[+a[1]]; }
+function addWrong(u,i,mine){
+  const k=wkey(u,i);
+  if(store.wrong[k]){ store.wrong[k].cnt=(store.wrong[k].cnt||1)+1; store.wrong[k].mine=mine; }
+  else store.wrong[k]={u:u, qi:i, mine:mine, cnt:1, okTimes:0, ts:Date.now()};
+  save(); updWbCount();
+}
+function clearWrong(u,i){ delete store.wrong[wkey(u,i)]; save(); updWbCount(); }
+function wrongCount(){ return Object.values(store.wrong).filter(w=>w.okTimes<2).length; }
+function updWbCount(){
+  const n=wrongCount();
+  const el=document.getElementById("wbCount");
+  if(el) el.textContent = n>0 ? `（${n}）` : "";
+}
+function openWrongBook(){
+  document.getElementById("quiz").style.display="none";
+  document.getElementById("result").style.display="none";
+  document.getElementById("unitList").style.display="none";
+  document.getElementById("wrongBook").style.display="block";
+  const n=document.getElementById("wbName"); if(n) n.textContent=N();
+  renderWrongBook(); window.scrollTo(0,0);
+}
+function closeWrongBook(){
+  document.getElementById("wrongBook").style.display="none";
+  renderHome();
+}
+function renderWrongBook(){
+  const keys=Object.keys(store.wrong).sort((a,b)=>(store.wrong[b].ts||0)-(store.wrong[a].ts||0));
+  const box=document.getElementById("wbList");
+  if(keys.length===0){
+    box.innerHTML=`<div class="wb-empty"><div class="big">🎊</div>
+      <p>${N()}，错题本是空的！<br>说明都学会啦，太厉害了！</p>
+      <div style="margin-top:14px"><button class="btn btn-primary" style="max-width:180px" onclick="closeWrongBook()">回去闯关</button></div></div>`;
+    return;
+  }
+  let h="";
+  keys.forEach(k=>{
+    const w=store.wrong[k], q=qOf(k);
+    if(!q) return;
+    const mastered=w.okTimes>=2;
+    const typeName=q.t==='c'?'选择题':'填空题';
+    h+=`<div class="wb-item ${mastered?'mastered':''}">
+      <div class="wb-top">
+        <span class="tag">${mastered?'✅ 已掌握':'❌ 要复习'}</span>
+        <span>第${w.u+1}关 · ${UNITS[w.u].name}</span>
+        <span class="cnt">错${w.cnt||1}次 · 对${w.okTimes||0}次</span>
+      </div>
+      <div class="wb-q">${q.q}</div>
+      ${w.mine?`<div class="wb-a mine">我写的：${w.mine}</div>`:''}
+      <div class="wb-a">✅ 正确答案：${q.t==='c'?q.o[q.a]:q.a[0]}</div>
+      ${q.e?`<div class="wb-e">💡 ${q.e}</div>`:''}
+      <div class="wb-btns">
+        <button class="btn-ok" onclick="masterWrong('${k}')">${mastered?'再巩固':'我会了'}</button>
+        <button class="btn-quiz" onclick="startWrongQuiz('${k}')">再做一次</button>
+        <button class="btn-del" onclick="delWrong('${k}')">🗑</button>
+      </div>
+    </div>`;
+  });
+  box.innerHTML=h;
+}
+function delWrong(k){ if(confirm("把这道题移出错题本？")){ clearWrong(k); renderWrongBook(); } }
+function masterWrong(k){
+  store.wrong[k].okTimes=(store.wrong[k].okTimes||0)+1; save();
+  if(store.wrong[k].okTimes>=2){ bubble("太棒了，这道题毕业啦！"); speak("太棒了，这道题毕业啦"); clearWrong(k); }
+  else bubble("记下啦，再对一次就毕业");
+  renderWrongBook();
+}
+/* 错题重做：独立判定（不依赖关卡进度） */
+function wbCheckC(){
+  if(sel<0||answered) return;
+  const q=qOf(wbKeys[wbIdx]);
+  document.querySelectorAll('.opt').forEach(e=>{
+    const i=+e.dataset.i;
+    if(i===q.a) e.classList.add('right');
+    else if(i===sel) e.classList.add('wrong');
+  });
+  const ok=(sel===q.a);
+  if(ok){ wbRight++; combo++; addExp(5);
+    const k=wbKeys[wbIdx]; if(store.wrong[k]) store.wrong[k].okTimes=(store.wrong[k].okTimes||0)+1;
+    save(); confetti();
+    if(combo>store.bestCombo){ store.bestCombo=combo; save(); }
+    showCombo(combo>=2?`🔥 连对 ${combo} 题！太厉害了`:'');
+  } else { combo=0; showCombo("");
+    const k=wbKeys[wbIdx]; if(store.wrong[k]){ store.wrong[k].okTimes=0; store.wrong[k].cnt=(store.wrong[k].cnt||1)+1; save(); } }
+  reveal(ok,q.o[q.a]);
+  document.getElementById('okBtn').style.display='none';
+}
+function wbCheckF(){
+  const inp=document.getElementById('fillIn');
+  const v=(inp.value||'').trim();
+  if(!v){ bubble("先写答案再确认哦"); speak("先写答案再确认哦"); return; }
+  const q=qOf(wbKeys[wbIdx]);
+  const ok=q.a.some(a=>a===v);
+  if(ok){ wbRight++; combo++; addExp(5);
+    const k=wbKeys[wbIdx]; if(store.wrong[k]) store.wrong[k].okTimes=(store.wrong[k].okTimes||0)+1;
+    save(); confetti();
+    if(combo>store.bestCombo){ store.bestCombo=combo; save(); }
+    showCombo(combo>=2?`🔥 连对 ${combo} 题！太厉害了`:'');
+  } else { combo=0; showCombo("");
+    const k=wbKeys[wbIdx]; if(store.wrong[k]){ store.wrong[k].okTimes=0; store.wrong[k].mine=v; store.wrong[k].cnt=(store.wrong[k].cnt||1)+1; save(); } }
+  inp.style.borderColor=ok?'var(--green)':'var(--red)';
+  reveal(ok,q.a[0]);
+}
+/* 错题重做模式 */
+let wbMode=false, wbKeys=[], wbIdx=0, wbRight=0;
+function startWrongQuiz(k){
+  wbKeys = k? [k] : Object.keys(store.wrong).filter(x=>store.wrong[x].okTimes<2);
+  if(wbKeys.length===0){ bubble("错题本是空的哦"); speak("错题本是空的"); openWrongBook(); return; }
+  wbMode=true; wbIdx=0; wbRight=0; answered=false; sel=-1; combo=0;
+  document.getElementById("wrongBook").style.display="none";
+  document.getElementById("unitList").style.display="none";
+  document.getElementById("result").style.display="none";
+  document.getElementById("quiz").style.display="block";
+  document.getElementById("quizTitle").textContent="📕 错题重做";
+  showWbQ(); window.scrollTo(0,0);
+  speak("错题重做，一共"+wbKeys.length+"道题，"+N()+"加油");
+}
+function showWbQ(){
+  const q=qOf(wbKeys[wbIdx]);
+  document.getElementById("qbarIn").style.width=((wbIdx)/wbKeys.length*100)+"%";
+  document.getElementById("comboBar").textContent="";
+  const c=document.getElementById("card");
+  let h=`<div class="qtype">${q.t==='c'?'选择题':'填空题'} · 错题重做</div><div class="qtitle">${q.q}</div>`;
+  if(q.t==='c'){
+    h+='<div class="options">';
+    q.o.forEach((o,i)=>{ h+=`<div class="opt" data-i="${i}" onclick="pick(${i})"><div class="k">${"ABCD"[i]}</div><div>${o}</div></div>`; });
+    h+='</div>';
+  } else {
+    h+=`<input class="fill-input" id="fillIn" placeholder="在这里写答案" autocomplete="off">`;
+  }
+  h+=`<div class="explain" id="exp"></div><div class="btn-row">`;
+  if(q.t==='c') h+=`<button class="btn btn-primary" id="okBtn" onclick="checkC()" disabled>确认</button>`;
+  else h+=`<button class="btn btn-primary" onclick="checkF()">确认</button>`;
+  h+=`<button class="btn btn-next" id="nextBtn" onclick="nextWbQ()" style="display:none">${wbIdx<wbKeys.length-1?'下一题':'看结果'}</button>`;
+  h+=`</div>`;
+  c.innerHTML=h; answered=false; sel=-1;
+  document.getElementById("wrongTip").classList.remove("show");
+}
+function nextWbQ(){
+  if(wbIdx<wbKeys.length-1){ wbIdx++; showWbQ(); window.scrollTo(0,0); }
+  else finishWbQuiz();
+}
+function finishWbQuiz(){
+  wbMode=false;
+  document.getElementById("quiz").style.display="none";
+  const total=wbKeys.length, rate=wbRight/total;
+  let msg;
+  if(rate===1){ msg=`${N()}太厉害啦，错题全做对了！这些题都记一功，错一次就掌握啦！`; addExp(10); confetti(); }
+  else if(rate>=0.6){ msg=`不错哦${N()}，做对了 ${wbRight} 道！剩下的还在错题本里，我们再练一次`; }
+  else { msg=`${N()}继续加油，做对了 ${wbRight} 道，错的题我帮你留着，下次再战！`; }
+  save();
+  document.getElementById("rBig").textContent = rate===1?'🏆': rate>=0.6?'🎉':'💪';
+  document.getElementById("rTitle").textContent = "错题重做完成！";
+  document.getElementById("rStars").textContent = rate===1?'⭐⭐⭐': rate>=0.6?'⭐⭐':'⭐';
+  document.getElementById("rScore").textContent=`答对 ${wbRight} / ${total} 题（${Math.round(rate*100)}%）`;
+  document.getElementById("rPraise").textContent=msg;
+  document.getElementById("nextLevelBtn").style.display="none";
+  document.getElementById("result").style.display="block";
+  bubble(rate===1?"全部做对！":"继续加油！"); speak(msg);
+  window.scrollTo(0,0);
+}
 
 function renderHome(){
   document.getElementById("quiz").style.display="none";
   document.getElementById("result").style.display="none";
   document.getElementById("unitList").style.display="block";
-  let cleared=0, html="";
+  renderMe();
+  let cleared=0, html="", nextSet=false;
+  const firstUncleared=UNITS.findIndex((u,i)=>!(store.stars[i]>0));
   UNITS.forEach((u,i)=>{
     const s=store.stars[i]||0;
     if(s>0) cleared++;
-    html+=`<div class="unit ${s>0?'cleared':''}">
+    const isNext=(i===firstUncleared && !nextSet && i>0);
+    if(isNext) nextSet=true;
+    html+=`<div class="unit ${s>0?'cleared':''} ${isNext?'next-level':''}">
       <div class="icon" style="background:${u.color}">${u.icon}</div>
       <div class="info">
         <h3>第${i+1}关 · ${u.name}</h3>
         <div class="stars">${s>0?'⭐'.repeat(s)+`（${s}/3）`:'未通关'}</div>
-        <div class="sub">${u.qs.length} 道题 · 正确率≥60%通关</div>
+        <div class="sub">${u.qs.length} 道题 · 正确率≥60%通关${isNext?' · 👈 下一关':''}</div>
       </div>
       <button class="go" onclick="start(${i})">${s>0?'再闯':'挑战'}</button>
     </div>`;
@@ -273,32 +648,42 @@ function renderHome(){
   document.getElementById("unitList").innerHTML=html;
   document.getElementById("totalTxt").textContent=`${cleared} / ${UNITS.length} 关已通关`;
   document.getElementById("totalBar").style.width=(cleared/UNITS.length*100)+"%";
+  updWbCount();
 }
-function backHome(){ renderHome(); window.scrollTo(0,0); }
+function backHome(){
+  if(wbMode){ wbMode=false; openWrongBook(); window.scrollTo(0,0); return; }
+  document.getElementById("wrongBook").style.display="none";
+  renderHome(); window.scrollTo(0,0);
+}
 
 function start(i){
-  cur=i; qi=0; right=0; answered=false; sel=-1;
+  cur=i; qi=0; right=0; answered=false; sel=-1; combo=0; levelUpShown=false;
   document.getElementById("unitList").style.display="none";
   document.getElementById("result").style.display="none";
   document.getElementById("quiz").style.display="block";
   document.getElementById("quizTitle").textContent=`第${i+1}关 · ${UNITS[i].name}`;
   showQ(); window.scrollTo(0,0);
+  speak("第"+(i+1)+"关，"+UNITS[i].name+"，"+N()+"准备开始啦");
+}
+function showCombo(txt){
+  const c=document.getElementById("comboBar");
+  c.textContent=txt||"";
+  c.classList.remove("hot"); void c.offsetWidth; c.classList.add("hot");
 }
 function showQ(){
   const q=UNITS[cur].qs[qi];
   answered=false; sel=-1;
   document.getElementById("qbarIn").style.width=(qi/UNITS[cur].qs.length*100)+"%";
+  showCombo(combo>=2 ? `🔥 连对 ${combo} 题！加油！` : "");
   const card=document.getElementById("card");
   let h=`<div class="qtype">${q.t==='c'?'选择题':'填空题'}</div>`;
   h+=`<div class="qtitle">${qi+1}. ${q.q}</div>`;
   if(q.t==='c'){
-    const order=q.o.map((o,idx)=>idx);
-    q._order=order;
     h+=`<div class="options">`;
     q.o.forEach((o,idx)=>{ h+=`<div class="opt" data-i="${idx}" onclick="pick(${idx})"><div class="k">${'ABCD'[idx]}</div><div>${o}</div></div>`; });
     h+=`</div>`;
   }else{
-    h+=`<input class="fill-input" id="fillIn" placeholder="在这里输入答案" autocomplete="off">`;
+    h+=`<input class="fill-input" id="fillIn" placeholder="在这里写答案" autocomplete="off">`;
   }
   h+=`<div class="explain" id="exp"></div>`;
   h+=`<div class="btn-row">`;
@@ -307,6 +692,7 @@ function showQ(){
   h+=`<button class="btn btn-next" id="nextBtn" onclick="nextQ()" style="display:none">${qi<UNITS[cur].qs.length-1?'下一题':'看结果'}</button>`;
   h+=`</div>`;
   card.innerHTML=h;
+  if(q.t==='f') setTimeout(()=>{ const el=document.getElementById("fillIn"); if(el&&!answered) el.focus(); },150);
 }
 function pick(idx){
   if(answered) return;
@@ -316,35 +702,56 @@ function pick(idx){
 }
 function reveal(isRight,correctText){
   answered=true;
+  const q=UNITS[cur].qs[qi];
+  const word=isRight?pickOne(PRAISE):pickOne(CHEER);
+  const head=isRight? `✅ ${N()}${word}！` : `❌ ${N()}，${word}，正确答案是：${correctText}`;
   const exp=document.getElementById('exp');
-  exp.innerHTML=(isRight?'✅ 答对了！':'❌ 答错了，正确答案：'+correctText)+(UNITS[cur].qs[qi].e?'<br>💡 '+UNITS[cur].qs[qi].e:'');
+  exp.innerHTML=head+(q.e?'<br>💡 '+q.e:'');
   exp.classList.add('show');
   document.getElementById('nextBtn').style.display='block';
+  bubble(isRight? `${N()}${word}！` : `${N()}，${word}`);
+  speak(head.replace(/[✅❌💡]/g,''));
+  const wt=document.getElementById("wrongTip");
+  if(wt){
+    if(isRight && wbMode){ wt.innerHTML="✅ 这道题记一功！"; wt.style.background="#e8fbf0"; wt.style.borderColor="#7bed9f"; wt.style.color="#0a7d3f"; wt.classList.add("show"); }
+    else if(!isRight){ wt.innerHTML="📕 已收进错题本，做完这关可以一起复习"; wt.style.background="#fff5f5"; wt.style.borderColor="#ffb3b3"; wt.style.color="#ee5253"; wt.classList.add("show"); }
+    else wt.classList.remove("show");
+  }
 }
 function checkC(){
+  if(wbMode){ wbCheckC(); return; }
   if(sel<0||answered) return;
   const q=UNITS[cur].qs[qi];
-  const opts=document.querySelectorAll('.opt');
-  opts.forEach(e=>{
+  document.querySelectorAll('.opt').forEach(e=>{
     const i=+e.dataset.i;
     if(i===q.a) e.classList.add('right');
     else if(i===sel) e.classList.add('wrong');
   });
-  const ok=(sel===q.a); if(ok) right++;
+  const ok=(sel===q.a);
+  if(ok){ right++; combo++; addExp(5); confetti();
+    if(combo>store.bestCombo){ store.bestCombo=combo; save(); }
+    showCombo(combo>=2?`🔥 连对 ${combo} 题！太厉害了`:'');
+  } else { combo=0; showCombo(""); addWrong(cur,qi, sel>=0 && q.o ? q.o[sel] : ""); }
   reveal(ok,q.o[q.a]);
   document.getElementById('okBtn').style.display='none';
 }
 function checkF(){
+  if(wbMode){ wbCheckF(); return; }
   if(answered) return;
-  const v=(document.getElementById('fillIn').value||'').trim();
-  if(!v){ alert('请先写答案哦'); return; }
+  const inp=document.getElementById('fillIn');
+  const v=(inp.value||'').trim();
+  if(!v){ bubble("先写答案再确认哦"); speak("先写答案再确认哦"); return; }
   const q=UNITS[cur].qs[qi];
   const ok=q.a.some(a=>a===v);
-  if(ok) right++;
-  document.getElementById('fillIn').style.borderColor=ok?'var(--green)':'var(--red)';
+  if(ok){ right++; combo++; addExp(5); confetti();
+    if(combo>store.bestCombo){ store.bestCombo=combo; save(); }
+    showCombo(combo>=2?`🔥 连对 ${combo} 题！太厉害了`:'');
+  } else { combo=0; showCombo(""); addWrong(cur,qi,v); }
+  inp.style.borderColor=ok?'var(--green)':'var(--red)';
   reveal(ok,q.a[0]);
 }
 function nextQ(){
+  if(wbMode){ nextWbQ(); return; }
   if(qi<UNITS[cur].qs.length-1){ qi++; showQ(); window.scrollTo(0,0); }
   else finish();
 }
@@ -352,19 +759,46 @@ function finish(){
   const total=UNITS[cur].qs.length;
   const rate=right/total;
   let stars=0; if(rate>=0.6) stars=1; if(rate>=0.8) stars=2; if(rate===1) stars=3;
-  if(stars>(store.stars[cur]||0)) store.stars[cur]=stars;
+  const old=store.stars[cur]||0;
+  if(stars>old) store.stars[cur]=stars;
+  let gained = right*5 + (stars===3?30:stars===2?15:stars===1?5:0);
+  if(stars>old) gained+=20;
+  addExp(gained);
+  const before=lvInfo(store.exp-gained).i, after=lvInfo(store.exp).i;
   save();
   document.getElementById("quiz").style.display="none";
   document.getElementById("result").style.display="block";
   document.getElementById("rBig").textContent= stars===3?'🏆': stars>=1?'🎉':'💪';
-  document.getElementById("rTitle").textContent= stars>=1?'闯关成功！':'再试一次吧';
+  document.getElementById("rTitle").textContent= stars>=1?`${N()}，闯关成功！`:`${N()}，再试一次吧`;
   document.getElementById("rStars").textContent= stars>0?'⭐'.repeat(stars):'☆';
-  document.getElementById("rScore").textContent=`答对 ${right} / ${total} 题（${Math.round(rate*100)}%）`;
+  document.getElementById("rScore").textContent=`答对 ${right} / ${total} 题（${Math.round(rate*100)}%）· 获得 ${gained} 分`;
+  const hasNext = cur<UNITS.length-1;
+  document.getElementById("nextLevelBtn").style.display = (stars>=1&&hasNext)? "block":"none";
+  const wbn=document.getElementById("wbBtn");
+  if(wbn) wbn.style.display = wrongCount()>0 ? "block":"none";
+  let msg = stars>=1
+    ? (stars===3? `${N()}太棒了，全部答对！欢迎继续进行下一关！` : `欢迎继续进行下一关，${N()}加油！`)
+    : `${N()}，继续加油，再试一次一定能过关！`;
+  if(after>before && !levelUpShown){ levelUpShown=true; msg += ` 🎊 升级啦！Lv.${after+1} ${lvInfo(store.exp).name}`; setTimeout(()=>confetti(),400); }
+  document.getElementById("rPraise").textContent=msg;
+  if(stars>=1) confetti();
+  bubble(stars>=1?"闯关成功！":"继续加油！",1800);
+  speak(msg);
   window.scrollTo(0,0);
 }
+function goNextLevel(){
+  if(cur<UNITS.length-1) start(cur+1);
+  else backHome();
+}
 function retry(){ start(cur); }
-function clearAll(){ if(confirm('确定清空所有闯关记录？')){ store={stars:{}}; save(); renderHome(); } }
-
+function clearAll(){
+  if(confirm('确定清空所有闯关记录和昵称？')){
+    store={stars:{},name:store.name,exp:0,bestCombo:0,wrong:{}}; save();
+    document.getElementById("wrongBook").style.display="none"; renderHome();
+  }
+}
+if('speechSynthesis' in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices(); }
+document.getElementById("sndBtn").textContent = voiceOn?"🔊 语音已开":"🔇 语音已关";
 renderHome();
 </script>
 </body>
