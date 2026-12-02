@@ -117,7 +117,7 @@
     <div class="me-left">
       <div class="avatar" id="avatar" onclick="changeName()">🐣</div>
       <div class="me-info">
-        <div class="me-name"><span id="meName">小朋友</span>
+        <div class="me-name"><span id="meName">菲菲</span>
           <button class="edit-name" onclick="changeName()">✏️</button>
         </div>
         <div class="lv-row">
@@ -362,7 +362,7 @@ const UNITS = [
 const KEY="yw1b_up_v3";
 let store=JSON.parse(localStorage.getItem(KEY)||"{}");
 store.stars=store.stars||{};
-store.name=store.name||"";
+store.name=store.name||"菲菲";
 store.exp=store.exp||0;
 store.combo=store.combo||0;
 store.bestCombo=store.bestCombo||0;
@@ -370,20 +370,33 @@ store.wrong=store.wrong||{};   /* key -> {u,qi,mine,rightTimes,ts} */
 let cur=null, qi=0, right=0, answered=false, sel=-1, combo=0, levelUpShown=false;
 
 function save(){ localStorage.setItem(KEY,JSON.stringify(store)); }
-function N(){ return store.name || "小朋友"; }
+function N(){ return (store.name&&store.name.trim())||"菲菲"; }
 
 /* ---------- 语音朗读 ---------- */
 let voiceOn = localStorage.getItem("yw1b_voice")!=="0";
+let ZH_VOICES=[];
+function loadVoices(){
+  try{ ZH_VOICES=(speechSynthesis.getVoices()||[]).filter(v=>/zh|Chinese|中文/i.test(v.lang+v.name)); }catch(e){ ZH_VOICES=[]; }
+}
+function pickVoice(){
+  if(!ZH_VOICES.length) return null;
+  const F=/Ting|婷|Tingting|Mei|佳|小|女|Female|Samantha|Karen|Moira|Google ?普通话|Microsoft ?Xiao|Yaoyao|Huihui/i;
+  const GOOD=/Microsoft|Apple|Google/i;
+  return ZH_VOICES.find(v=>F.test(v.name)&&GOOD.test(v.name))
+      || ZH_VOICES.find(v=>F.test(v.name))
+      || ZH_VOICES.find(v=>/zh-CN/i.test(v.lang))
+      || ZH_VOICES[0];
+}
 function speak(txt){
   if(!voiceOn) return;
   try{
     if(!window.speechSynthesis) return;
+    if(!ZH_VOICES.length) loadVoices();
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(txt);
-    u.lang="zh-CN"; u.rate=0.95; u.pitch=1.25; u.volume=1;
-    const vs=speechSynthesis.getVoices();
-    const zh=vs.find(v=>/zh-CN|Chinese|中文/i.test(v.lang+v.name));
-    if(zh) u.voice=zh;
+    u.lang="zh-CN"; u.rate=0.85; u.pitch=1.1; u.volume=1;
+    const v=pickVoice();
+    if(v){ u.voice=v; u.lang=v.lang||"zh-CN"; }
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -450,7 +463,7 @@ function renderMe(){
   document.getElementById("heroBadge").textContent = store.name? `⭐ ${N()}的闯关地图`: "⭐ 答对得星星，全对三颗星";
 }
 function changeName(){
-  const v=prompt("请输入小朋友的名字（会显示在夸奖里哦）", store.name||"");
+  const v=prompt("请输入小朋友的名字（会显示在夸奖里哦）", N());
   if(v===null) return;
   const n=v.trim().slice(0,8);
   if(!n){ alert("名字不能为空哦"); return; }
@@ -797,7 +810,7 @@ function clearAll(){
     document.getElementById("wrongBook").style.display="none"; renderHome();
   }
 }
-if('speechSynthesis' in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices(); }
+if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; setTimeout(loadVoices,800); }
 document.getElementById("sndBtn").textContent = voiceOn?"🔊 语音已开":"🔇 语音已关";
 renderHome();
 </script>
