@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>一年级语文上册·单元闯关（深圳）</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{
+    --green:#3ec46d; --orange:#ff9f43; --blue:#54a0ff; --purple:#a55eea;
+    --pink:#ff6b9d; --yellow:#feca57; --red:#ee5253; --ink:#2d3436; --line:#eef1f5;
+  }
+  html,body{ height:100%; }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(160deg,#e0f7fa 0%,#f1f2f6 40%,#fff5e1 100%);
+    color:var(--ink); line-height:1.6; padding-bottom:30px;
+  }
+  .wrap{ max-width:520px; margin:0 auto; padding:14px; }
+  .hero{ text-align:center; padding:18px 10px 8px; }
+  .hero h1{ font-size:22px; letter-spacing:1px; }
+  .hero p{ font-size:13px; color:#888; margin-top:4px; }
+  .badge{ display:inline-block; background:#fff; border:2px dashed #ffd32a; border-radius:20px;
+    padding:3px 12px; font-size:12px; color:#e58e26; margin-top:8px; font-weight:bold;}
+  .total-box{ background:#fff; border-radius:14px; padding:12px 14px; box-shadow:0 3px 10px rgba(0,0,0,.06); margin-bottom:12px;}
+  .total-box .row{ display:flex; justify-content:space-between; font-size:13px; color:#666; margin-bottom:6px;}
+  .bar{ height:10px; background:#eef1f5; border-radius:8px; overflow:hidden; }
+  .bar > i{ display:block; height:100%; width:0; background:linear-gradient(90deg,#3ec46d,#feca57); border-radius:8px; transition:width .6s; }
+  .unit{ background:#fff; border-radius:14px; padding:12px 14px; margin-bottom:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,.05); display:flex; align-items:center; gap:12px; }
+  .unit .icon{ width:44px; height:44px; border-radius:12px; flex:none; display:flex;
+    align-items:center; justify-content:center; font-size:22px; color:#fff; }
+  .unit .info{ flex:1; min-width:0; }
+  .unit .info h3{ font-size:15px; }
+  .unit .info .stars{ font-size:13px; color:#f39c12; margin-top:2px; }
+  .unit .info .sub{ font-size:11px; color:#999; }
+  .unit .go{ flex:none; background:linear-gradient(135deg,#ff9f43,#ff6b9d); color:#fff;
+    border:none; padding:8px 14px; border-radius:20px; font-size:13px; font-weight:bold; }
+  .unit.cleared .go{ background:linear-gradient(135deg,#3ec46d,#1dd1a1); }
+  .quiz{ display:none; }
+  .quiz-head{ display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .quiz-head .back{ background:#fff; border:none; padding:8px 12px; border-radius:10px; font-size:14px; box-shadow:0 2px 6px rgba(0,0,0,.05);}
+  .quiz-head .t{ font-size:15px; font-weight:bold; flex:1; text-align:center; }
+  .qbar{ height:8px; background:#eef1f5; border-radius:6px; overflow:hidden; margin-bottom:14px; }
+  .qbar > i{ display:block; height:100%; background:linear-gradient(90deg,#54a0ff,#a55eea); width:0; transition:width .3s;}
+  .card{ background:#fff; border-radius:16px; padding:16px; box-shadow:0 3px 12px rgba(0,0,0,.06); }
+  .qtype{ font-size:12px; color:#fff; background:var(--blue); display:inline-block; padding:2px 10px; border-radius:10px; margin-bottom:10px;}
+  .qtitle{ font-size:17px; font-weight:bold; margin-bottom:14px; line-height:1.7; }
+  .qtitle .blank{ color:#e17055; font-weight:bold; }
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .opt{ border:2px solid var(--line); border-radius:12px; padding:12px 14px; font-size:15px;
+    background:#fafbfc; cursor:pointer; transition:.15s; display:flex; align-items:center; gap:10px;}
+  .opt .k{ width:24px; height:24px; border-radius:50%; background:#eef1f5; flex:none;
+    display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:bold; color:#888;}
+  .opt.sel{ border-color:var(--blue); background:#eaf4ff; }
+  .opt.right{ border-color:var(--green); background:#e8fbf0; }
+  .opt.right .k{ background:var(--green); color:#fff; }
+  .opt.wrong{ border-color:var(--red); background:#ffecec; }
+  .opt.wrong .k{ background:var(--red); color:#fff; }
+  .fill-input{ width:100%; border:2px solid var(--line); border-radius:12px; padding:12px; font-size:18px; text-align:center; letter-spacing:4px;}
+  .fill-input:focus{ outline:none; border-color:var(--blue); }
+  .btn-row{ display:flex; gap:10px; margin-top:16px; }
+  .btn{ flex:1; border:none; padding:13px; border-radius:12px; font-size:16px; font-weight:bold; }
+  .btn-primary{ background:linear-gradient(135deg,#3ec46d,#1dd1a1); color:#fff; }
+  .btn-next{ background:linear-gradient(135deg,#54a0ff,#5f27cd); color:#fff; }
+  .btn:disabled{ opacity:.4; }
+  .explain{ margin-top:14px; background:#fff8e1; border-left:4px solid #feca57; padding:10px 12px;
+    border-radius:8px; font-size:13px; color:#7a5c00; display:none; }
+  .explain.show{ display:block; }
+  .result{ display:none; text-align:center; padding:30px 10px; }
+  .result .big{ font-size:60px; }
+  .result h2{ font-size:22px; margin:8px 0; }
+  .result .score{ font-size:15px; color:#666; }
+  .result .rstars{ font-size:40px; margin:14px 0; color:#f39c12; letter-spacing:6px;}
+  .footer{ text-align:center; font-size:11px; color:#aaa; margin-top:20px; }
+  .footer button{ background:none; border:none; color:#ff6b9d; font-size:11px; text-decoration:underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>📚 一年级语文上册</h1>
+    <p>单元闯关 · 深圳 · 人教版（部编版）</p>
+    <span class="badge">⭐ 答对得星星，全对三颗星</span>
+  </div>
+
+  <div class="total-box">
+    <div class="row"><span>总进度</span><span id="totalTxt">0 / 8 关已通关</span></div>
+    <div class="bar"><i id="totalBar"></i></div>
+  </div>
+
+  <div id="unitList"></div>
+
+  <!-- 答题页 -->
+  <div class="quiz" id="quiz">
+    <div class="quiz-head">
+      <button class="back" onclick="backHome()">← 返回</button>
+      <div class="t" id="quizTitle"></div>
+    </div>
+    <div class="qbar"><i id="qbarIn"></i></div>
+    <div class="card" id="card"></div>
+  </div>
+
+  <!-- 结果页 -->
+  <div class="result" id="result">
+    <div class="big" id="rBig">🎉</div>
+    <h2 id="rTitle"></h2>
+    <div class="rstars" id="rStars"></div>
+    <div class="score" id="rScore"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="retry()">再挑战</button>
+      <button class="btn btn-next" onclick="backHome()">回关卡</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    数据保存在本机浏览器 · <button onclick="clearAll()">清空记录</button>
+  </div>
+</div>
+
+<script>
+/* ============ 题库：一年级上册 8 单元，每单元 10 题 ============ */
+const UNITS = [
+  {
+    name:"识字一·天地人", icon:"🌏", color:"linear-gradient(135deg,#54a0ff,#2e86de)",
+    qs:[
+      {t:"c",q:"“天地人”的下一句是？",o:["你我他","日月星","山川水"],a:0,e:"《三字经》式韵文：天地人，你我他。"},
+      {t:"c",q:"“金木水火土”中，排在“水”后面的是？",o:["金","火","土"],a:1,e:"顺序是金、木、水、火、土。"},
+      {t:"f",q:"看拼音写汉字：rén（　）",a:["人"],e:"rén 对应汉字“人”。"},
+      {t:"f",q:"看拼音写汉字：kǒu（　）",a:["口"],e:"kǒu 对应汉字“口”。"},
+      {t:"c",q:"“口耳（　）手足”，括号里是哪个字？",o:["目","日","田"],a:0,e:"人体器官歌：口耳目手足。"},
+      {t:"c",q:"“站如松，坐如钟”的下一句是？",o:["行如风","卧如弓","睡如虫"],a:0,e:"《弟子规》：站如松，坐如钟，行如风。"},
+      {t:"f",q:"“日”加一笔可以变成哪个字？（写一个）",a:["目","田","由","甲","申","电","白","旧"],e:"日加一笔可成目、田、白等。"},
+      {t:"c",q:"下面哪个字是“三画”？",o:["上","人","大"],a:0,e:"上：竖、横、横，共三画。"},
+      {t:"c",q:"“云对雨，雪对风”出自哪篇课文？",o:["对韵歌","咏鹅","画"],a:0,e:"《对韵歌》里的对子。"},
+      {t:"f",q:"看拼音写汉字：shān（　）",a:["山"],e:"shān 对应汉字“山”。"}
+    ]
+  },
+  {
+    name:"汉语拼音（一）", icon:"🔤", color:"linear-gradient(135deg,#ff9f43,#ee5253)",
+    qs:[
+      {t:"c",q:"单韵母共有几个？",o:["5个","6个","7个"],a:1,e:"单韵母6个：a o e i u ü。"},
+      {t:"c",q:"下面哪个是声母？",o:["a","b","e"],a:1,e:"b 是声母，a、e 是韵母。"},
+      {t:"f",q:"写出“b”的四个声调的韵母部分：bā 的韵母是？",a:["a","ā"],e:"bā 由声母 b 和韵母 a 组成。"},
+      {t:"c",q:"“pá”的声母是？",o:["p","a","pa"],a:0,e:"pá 声母是 p，韵母是 á。"},
+      {t:"c",q:"“mā”是第几声？",o:["第一声","第二声","第三声"],a:0,e:"mā 是第一声（阴平）。"},
+      {t:"c",q:"“bà”是第几声？",o:["第二声","第三声","第四声"],a:2,e:"bà 是第四声（去声）。"},
+      {t:"f",q:"“爸爸”的拼音是 bà（　）",a:["ba","bà"],e:"第二个“爸”读轻声 ba。"},
+      {t:"c",q:"哪个音节拼写正确？",o:["jü","ju","jv"],a:1,e:"j q x 和 ü 相拼，ü 上两点要省去，写作 ju。"},
+      {t:"c",q:"“ü”和“n、l”相拼时，两点要去掉吗？",o:["要去掉","不能去掉","随便"],a:1,e:"n、l 与 ü 相拼，两点不能去，如 nǚ、lǜ。"},
+      {t:"f",q:"写出“马”的拼音（带声调）：",a:["mǎ","ma"],e:"马读 mǎ，第三声。"}
+    ]
+  },
+  {
+    name:"汉语拼音（二）", icon:"🅰️", color:"linear-gradient(135deg,#a55eea,#5f27cd)",
+    qs:[
+      {t:"c",q:"下面哪个是复韵母？",o:["a","ai","b"],a:1,e:"ai 是复韵母。"},
+      {t:"c",q:"“hǎo”的韵母是？",o:["ao","a","o"],a:0,e:"hǎo 韵母是 ao。"},
+      {t:"c",q:"“xiǎo”的声母是？",o:["x","i","ao"],a:0,e:"xiǎo 声母是 x。"},
+      {t:"f",q:"“cat”不是拼音，那“猫”的拼音是？m（　）o",a:["āo","ao"],e:"猫 māo。"},
+      {t:"c",q:"哪个是整体认读音节？",o:["zhi","za","zha"],a:0,e:"zhi chi shi ri 等是整体认读音节。"},
+      {t:"c",q:"“yuán”的韵母部分是？",o:["üan","uan","an"],a:0,e:"yuan 实际是整体认读，含 üan。"},
+      {t:"c",q:"“gěi”是第几声？",o:["第一声","第二声","第三声"],a:2,e:"gěi 第三声。"},
+      {t:"f",q:"写出“水”的拼音：",a:["shuǐ","shui"],e:"水 shuǐ。"},
+      {t:"c",q:"“q”和“ü”相拼写成？",o:["qü","qu","qv"],a:1,e:"q 与 ü 相拼写作 qu，ü 去两点。"},
+      {t:"c",q:"下面标调正确的是？",o:["hoǎ","hǎo","hào（标在a上）"],a:2,e:"有 a 先找 a，hào 标在 a 上。"}
+    ]
+  },
+  {
+    name:"课文·四季与自然", icon:"🍂", color:"linear-gradient(135deg,#3ec46d,#1dd1a1)",
+    qs:[
+      {t:"c",q:"“草芽尖尖，他对小鸟说：我是（　）”。",o:["春天","夏天","秋天"],a:0,e:"《四季》：草芽尖尖是春天。"},
+      {t:"c",q:"“荷叶圆圆，他对青蛙说：我是（　）”。",o:["春天","夏天","冬天"],a:1,e:"荷叶圆圆是夏天。"},
+      {t:"c",q:"“谷穗弯弯，他鞠着躬说：我是（　）”。",o:["夏天","秋天","冬天"],a:1,e:"谷穗弯弯是秋天。"},
+      {t:"c",q:"《秋天》里“天气凉了，树叶（　）”。",o:["黄了","绿了","落了"],a:0,e:"课文：天气凉了，树叶黄了。"},
+      {t:"c",q:"“一片片叶子从树上（　）下来”。",o:["飞","落","跑"],a:1,e:"叶子从树上落下来。"},
+      {t:"f",q:"“大雁”的“雁”共几画？（填数字）",a:["12","十二"],e:"雁共12画。"},
+      {t:"c",q:"《小小的船》：“弯弯的月儿小小的船，小小的船儿两头（　）”。",o:["尖","圆","弯"],a:0,e:"小小的船儿两头尖。"},
+      {t:"c",q:"《江南》：“江南可采莲，莲叶何（　）”。",o:["田田","圆圆","青青"],a:0,e:"莲叶何田田。"},
+      {t:"f",q:"“鱼”的拼音是：",a:["yú","yu"],e:"鱼 yú。"},
+      {t:"c",q:"“我在小小的船里坐，只看见闪闪的星星蓝蓝的（　）”。",o:["海","天","船"],a:1,e:"蓝蓝的天。"}
+    ]
+  },
+  {
+    name:"识字·日月明", icon:"☀️", color:"linear-gradient(135deg,#feca57,#ff9f43)",
+    qs:[
+      {t:"c",q:"“日月明”的意思是：日和月合起来是（　）字。",o:["明","朋","晶"],a:0,e:"日+月=明。"},
+      {t:"c",q:"“小大尖”，小和大合起来是（　）字。",o:["尘","尖","灭"],a:1,e:"小+大=尖。"},
+      {t:"c",q:"“田力男”，田和力合起来是（　）字。",o:["男","界","思"],a:0,e:"田+力=男。"},
+      {t:"c",q:"“人木休”，人和木合起来是（　）字。",o:["体","休","林"],a:1,e:"亻+木=休。"},
+      {t:"f",q:"“二人从”是“从”，“三人”是什么字？",a:["众"],e:"三人成众。"},
+      {t:"c",q:"“日月明，田力男”这种识字方法叫？",o:["加一加","减一减","换一换"],a:0,e:"把两个字合起来，是加一加。"},
+      {t:"c",q:"“一人（　　），二人从”，括号里是？",o:["大","个","天"],a:1,e:"一人个，二人从。"},
+      {t:"f",q:"“木”和“木”合起来是什么字？",a:["林"],e:"木+木=林。"},
+      {t:"c",q:"“灭”字是怎么来的？",o:["火上加盖","一+火","水+火"],a:1,e:"一+火=灭。"},
+      {t:"c",q:"下面哪个字是“上下结构”？",o:["明","尖","休"],a:1,e:"尖是小在上、大在下，上下结构。"}
+    ]
+  },
+  {
+    name:"课文·想象与童趣", icon:"🌙", color:"linear-gradient(135deg,#ff6b9d,#ee5253)",
+    qs:[
+      {t:"c",q:"《影子》：“影子在前，影子在后，影子常常跟着（　）”。",o:["我","你","他"],a:0,e:"影子常常跟着我。"},
+      {t:"c",q:"《比尾巴》：谁的尾巴长？（　）的尾巴长。",o:["猴子","兔子","松鼠"],a:0,e:"猴子的尾巴长。"},
+      {t:"c",q:"《比尾巴》：谁的尾巴短？（　）的尾巴短。",o:["猴子","兔子","公鸡"],a:1,e:"兔子的尾巴短。"},
+      {t:"c",q:"《青蛙写诗》：小蝌蚪要当（　）。",o:["逗号","句号","省略号"],a:0,e:"小蝌蚪像逗号。"},
+      {t:"c",q:"《青蛙写诗》：水泡泡要当（　）。",o:["逗号","句号","问号"],a:1,e:"水泡泡圆圆像句号。"},
+      {t:"c",q:"《雨点儿》：大雨点儿要去（　）的地方。",o:["有花有草","没有花没有草","水里"],a:1,e:"大雨点儿去没有花没有草的地方。"},
+      {t:"f",q:"“尾巴”的“尾”拼音是：",a:["wěi","wei"],e:"尾 wěi。"},
+      {t:"c",q:"《影子》里“影子就像一条（　）”。",o:["小狗","小黑狗","小猫"],a:1,e:"影子就像一条小黑狗。"},
+      {t:"c",q:"“公鸡的尾巴（　）”。",o:["弯","扁","短"],a:0,e:"公鸡的尾巴弯。"},
+      {t:"f",q:"写出“巴”加“扌”组成的字：",a:["把"],e:"扌+巴=把。"}
+    ]
+  },
+  {
+    name:"课文·儿童生活", icon:"🎒", color:"linear-gradient(135deg,#54a0ff,#a55eea)",
+    qs:[
+      {t:"c",q:"《明天要远足》：“翻过来，唉——睡不着”，是因为（　）。",o:["想远足","生病了","怕黑"],a:0,e:"因为明天要远足太兴奋。"},
+      {t:"c",q:"《大还是小》：我够不到按钮的时候，我觉得自己（　）。",o:["很大","很小","很棒"],a:1,e:"够不到时觉得自己很小。"},
+      {t:"c",q:"《项链》：大海的项链是（　）。",o:["海螺和贝壳","小孩的脚印","浪花"],a:1,e:"小娃娃的脚印是大海的项链。"},
+      {t:"c",q:"《雪地里的小画家》：小鸡画（　）。",o:["竹叶","梅花","枫叶"],a:0,e:"小鸡画竹叶。"},
+      {t:"c",q:"《雪地里的小画家》：小狗画（　）。",o:["竹叶","梅花","月牙"],a:1,e:"小狗画梅花。"},
+      {t:"c",q:"《雪地里的小画家》：小马画（　）。",o:["月牙","梅花","竹叶"],a:0,e:"小马画月牙。"},
+      {t:"c",q:"青蛙为什么没参加画画？",o:["它在睡觉","它在洞里冬眠","它不会画"],a:1,e:"青蛙在洞里冬眠啦。"},
+      {t:"f",q:"“群”的拼音是：",a:["qún","qun"],e:"群 qún。"},
+      {t:"c",q:"《乌鸦喝水》里乌鸦用什么办法喝到水？",o:["把瓶子推倒","往瓶里放小石子","用吸管"],a:1,e:"乌鸦往瓶里放小石子，水升高了。"},
+      {t:"f",q:"“办法”的“法”共几画？（填数字）",a:["8","八"],e:"法共8画。"}
+    ]
+  },
+  {
+    name:"语文园地·古诗与积累", icon:"📖", color:"linear-gradient(135deg,#1dd1a1,#10ac84)",
+    qs:[
+      {t:"c",q:"《咏鹅》：“鹅鹅鹅，曲项向（　）歌”。",o:["天","水","云"],a:0,e:"曲项向天歌。"},
+      {t:"c",q:"《咏鹅》：“白毛浮绿水，红掌拨清（　）”。",o:["水","波","浪"],a:1,e:"红掌拨清波。"},
+      {t:"c",q:"《画》：“远看山有色，近听水（　）声”。",o:["有","无","流"],a:1,e:"近听水无声。"},
+      {t:"c",q:"《画》：“春去花还在，人来鸟不（　）”。",o:["飞","叫","惊"],a:2,e:"人来鸟不惊。"},
+      {t:"c",q:"《悯农》：“锄禾日当午，汗滴（　）”。",o:["禾下土","田中土","地上土"],a:0,e:"汗滴禾下土。"},
+      {t:"c",q:"《悯农》：“谁知盘中餐，粒粒皆（　）”。",o:["辛苦","甜蜜","难得"],a:0,e:"粒粒皆辛苦。"},
+      {t:"c",q:"《古朗月行》：“小时不识月，呼作（　）”。",o:["白玉盘","大圆盘","银盘子"],a:0,e:"呼作白玉盘。"},
+      {t:"c",q:"“一年之计在于（　）”，下一句是“一日之计在于晨”。",o:["春","夏","秋"],a:0,e:"一年之计在于春。"},
+      {t:"f",q:"“寸金难买寸光阴”的上一句是“一寸光阴一寸（　）”。",a:["金"],e:"一寸光阴一寸金。"},
+      {t:"c",q:"“前人栽树，后人（　）”。",o:["乘凉","种树","砍树"],a:0,e:"前人栽树，后人乘凉。"}
+    ]
+  }
+];
+
+/* ============ 状态与逻辑 ============ */
+const KEY="yw1b_up_v2";
+let store=JSON.parse(localStorage.getItem(KEY)||"{}");
+store.stars=store.stars||{};
+let cur=null, qi=0, right=0, answered=false, sel=-1;
+
+function save(){ localStorage.setItem(KEY,JSON.stringify(store)); }
+function shuffle(a){ return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]); }
+
+function renderHome(){
+  document.getElementById("quiz").style.display="none";
+  document.getElementById("result").style.display="none";
+  document.getElementById("unitList").style.display="block";
+  let cleared=0, html="";
+  UNITS.forEach((u,i)=>{
+    const s=store.stars[i]||0;
+    if(s>0) cleared++;
+    html+=`<div class="unit ${s>0?'cleared':''}">
+      <div class="icon" style="background:${u.color}">${u.icon}</div>
+      <div class="info">
+        <h3>第${i+1}关 · ${u.name}</h3>
+        <div class="stars">${s>0?'⭐'.repeat(s)+`（${s}/3）`:'未通关'}</div>
+        <div class="sub">${u.qs.length} 道题 · 正确率≥60%通关</div>
+      </div>
+      <button class="go" onclick="start(${i})">${s>0?'再闯':'挑战'}</button>
+    </div>`;
+  });
+  document.getElementById("unitList").innerHTML=html;
+  document.getElementById("totalTxt").textContent=`${cleared} / ${UNITS.length} 关已通关`;
+  document.getElementById("totalBar").style.width=(cleared/UNITS.length*100)+"%";
+}
+function backHome(){ renderHome(); window.scrollTo(0,0); }
+
+function start(i){
+  cur=i; qi=0; right=0; answered=false; sel=-1;
+  document.getElementById("unitList").style.display="none";
+  document.getElementById("result").style.display="none";
+  document.getElementById("quiz").style.display="block";
+  document.getElementById("quizTitle").textContent=`第${i+1}关 · ${UNITS[i].name}`;
+  showQ(); window.scrollTo(0,0);
+}
+function showQ(){
+  const q=UNITS[cur].qs[qi];
+  answered=false; sel=-1;
+  document.getElementById("qbarIn").style.width=(qi/UNITS[cur].qs.length*100)+"%";
+  const card=document.getElementById("card");
+  let h=`<div class="qtype">${q.t==='c'?'选择题':'填空题'}</div>`;
+  h+=`<div class="qtitle">${qi+1}. ${q.q}</div>`;
+  if(q.t==='c'){
+    const order=q.o.map((o,idx)=>idx);
+    q._order=order;
+    h+=`<div class="options">`;
+    q.o.forEach((o,idx)=>{ h+=`<div class="opt" data-i="${idx}" onclick="pick(${idx})"><div class="k">${'ABCD'[idx]}</div><div>${o}</div></div>`; });
+    h+=`</div>`;
+  }else{
+    h+=`<input class="fill-input" id="fillIn" placeholder="在这里输入答案" autocomplete="off">`;
+  }
+  h+=`<div class="explain" id="exp"></div>`;
+  h+=`<div class="btn-row">`;
+  if(q.t==='c') h+=`<button class="btn btn-primary" id="okBtn" onclick="checkC()" disabled>确认</button>`;
+  else h+=`<button class="btn btn-primary" onclick="checkF()">确认</button>`;
+  h+=`<button class="btn btn-next" id="nextBtn" onclick="nextQ()" style="display:none">${qi<UNITS[cur].qs.length-1?'下一题':'看结果'}</button>`;
+  h+=`</div>`;
+  card.innerHTML=h;
+}
+function pick(idx){
+  if(answered) return;
+  sel=idx;
+  document.querySelectorAll('.opt').forEach(e=>e.classList.toggle('sel',+e.dataset.i===idx));
+  document.getElementById('okBtn').disabled=false;
+}
+function reveal(isRight,correctText){
+  answered=true;
+  const exp=document.getElementById('exp');
+  exp.innerHTML=(isRight?'✅ 答对了！':'❌ 答错了，正确答案：'+correctText)+(UNITS[cur].qs[qi].e?'<br>💡 '+UNITS[cur].qs[qi].e:'');
+  exp.classList.add('show');
+  document.getElementById('nextBtn').style.display='block';
+}
+function checkC(){
+  if(sel<0||answered) return;
+  const q=UNITS[cur].qs[qi];
+  const opts=document.querySelectorAll('.opt');
+  opts.forEach(e=>{
+    const i=+e.dataset.i;
+    if(i===q.a) e.classList.add('right');
+    else if(i===sel) e.classList.add('wrong');
+  });
+  const ok=(sel===q.a); if(ok) right++;
+  reveal(ok,q.o[q.a]);
+  document.getElementById('okBtn').style.display='none';
+}
+function checkF(){
+  if(answered) return;
+  const v=(document.getElementById('fillIn').value||'').trim();
+  if(!v){ alert('请先写答案哦'); return; }
+  const q=UNITS[cur].qs[qi];
+  const ok=q.a.some(a=>a===v);
+  if(ok) right++;
+  document.getElementById('fillIn').style.borderColor=ok?'var(--green)':'var(--red)';
+  reveal(ok,q.a[0]);
+}
+function nextQ(){
+  if(qi<UNITS[cur].qs.length-1){ qi++; showQ(); window.scrollTo(0,0); }
+  else finish();
+}
+function finish(){
+  const total=UNITS[cur].qs.length;
+  const rate=right/total;
+  let stars=0; if(rate>=0.6) stars=1; if(rate>=0.8) stars=2; if(rate===1) stars=3;
+  if(stars>(store.stars[cur]||0)) store.stars[cur]=stars;
+  save();
+  document.getElementById("quiz").style.display="none";
+  document.getElementById("result").style.display="block";
+  document.getElementById("rBig").textContent= stars===3?'🏆': stars>=1?'🎉':'💪';
+  document.getElementById("rTitle").textContent= stars>=1?'闯关成功！':'再试一次吧';
+  document.getElementById("rStars").textContent= stars>0?'⭐'.repeat(stars):'☆';
+  document.getElementById("rScore").textContent=`答对 ${right} / ${total} 题（${Math.round(rate*100)}%）`;
+  window.scrollTo(0,0);
+}
+function retry(){ start(cur); }
+function clearAll(){ if(confirm('确定清空所有闯关记录？')){ store={stars:{}}; save(); renderHome(); } }
+
+renderHome();
+</script>
+</body>
+</html>
